@@ -1,0 +1,27 @@
+.page-placeholder {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  background: var(--navy);
+}
+
+.page-placeholder__inner {
+  max-width: 560px;
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+
+.page-placeholder h1 {
+  color: var(--white);
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0.75rem 0 1.5rem;
+}
+
+.page-placeholder__note {
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 1.75rem;
+}
+
+.page-placeholder .text-link {
+  color: var(--gold-light);
+}
