@@ -15,6 +15,7 @@ import ExploreVA from './pages/ExploreVA.jsx'
 import ClientStories from './pages/ClientStories.jsx'
 import Contact from './pages/Contact.jsx'
 import NotFound from './pages/NotFound.jsx'
+import Admin from './admin/Admin.jsx'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -25,6 +26,9 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  if (pathname.startsWith('/admin')) return <Admin />
+
   return (
     <>
       <ScrollToTop />

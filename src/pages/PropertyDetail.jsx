@@ -1,10 +1,14 @@
 import { Link, useParams } from 'react-router-dom'
-import { LISTINGS, formatPrice } from '../data/listings.js'
+import { formatPrice } from '../data/listings.js'
+import { useListings } from '../data/useListings.js'
 import './PropertyDetail.css'
 
 export default function PropertyDetail() {
   const { id } = useParams()
-  const l = LISTINGS.find((x) => x.id === id)
+  const { listings, loading } = useListings()
+  const l = listings.find((x) => x.id === id)
+
+  if (loading) return <section className="section container detail-missing"><p>Loading&hellip;</p></section>
 
   if (!l) {
     return (
@@ -36,13 +40,17 @@ export default function PropertyDetail() {
         <div className="container detail-grid">
           <div>
             <h2>Overview</h2>
-            <p className="detail-text">
-              A beautifully kept {l.type.toLowerCase()} home in {l.area}, with light-filled living spaces, a
-              thoughtful layout and easy access to the best of Northern Virginia. (Sample listing.)
-            </p>
+            {l.description ? (
+              l.description.split(/\n+/).map((para, i) => <p key={i} className="detail-text">{para}</p>)
+            ) : (
+              <p className="detail-text">
+                A beautifully kept {l.type.toLowerCase()} home in {l.area}, with light-filled living spaces, a
+                thoughtful layout and easy access to the best of Northern Virginia.
+              </p>
+            )}
             <div className="detail-facts">
               <div><span>Type</span><strong>{l.type}</strong></div>
-              <div><span>Year built</span><strong>{l.year}</strong></div>
+              <div><span>Year built</span><strong>{l.year || '—'}</strong></div>
               <div><span>Bedrooms</span><strong>{l.beds}</strong></div>
               <div><span>Bathrooms</span><strong>{l.baths}</strong></div>
               <div><span>Square feet</span><strong>{l.sqft.toLocaleString()}</strong></div>

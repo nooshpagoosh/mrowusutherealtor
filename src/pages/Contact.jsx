@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { AREAS, HOME_TYPES } from '../data/listings.js'
+import { supabase } from '../lib/supabase.js'
 
-// Where form submissions go. Change this to Philip's real email address.
+// Used only if the database is not connected: the form then opens an email instead.
 const PHILIP_EMAIL = 'your-email@example.com'
 
 const css = `
@@ -53,8 +54,10 @@ export default function Contact() {
   const [sent, setSent] = useState(false)
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const sendByEmail = () => {
     const subject = encodeURIComponent(`New inquiry: ${form.first} ${form.last} (${form.interest})`)
     const body = encodeURIComponent(
       `First name: ${form.first}\nLast name: ${form.last}\nEmail: ${form.email}\nPhone: ${form.phone}\n` +
@@ -65,7 +68,38 @@ export default function Contact() {
       `\nAdditional information:\n${form.info}`,
     )
     window.location.href = `mailto:${PHILIP_EMAIL}?subject=${subject}&body=${body}`
-    setSent(true)
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    if (!supabase) {
+      sendByEmail()
+      setSent('email')
+      return
+    }
+    setBusy(true)
+    const buy = form.interest === 'Buy'
+    const { error: err } = await supabase.from('leads').insert({
+      first_name: form.first,
+      last_name: form.last,
+      email: form.email,
+      phone: form.phone || null,
+      interest: form.interest,
+      home_type: buy ? form.type || null : null,
+      area: buy ? form.area || null : null,
+      budget: buy ? form.budget || null : null,
+      beds: buy ? form.beds || null : null,
+      message: form.info || null,
+      source_page: window.location.pathname,
+    })
+    setBusy(false)
+    if (err) {
+      setError('Sorry, something went wrong. Please try again, or message me on Instagram.')
+      return
+    }
+    setSent('saved')
+    setForm({ first: '', last: '', email: '', phone: '', interest: '', type: '', area: '', budget: '', beds: '', info: '' })
   }
 
   return (
@@ -169,8 +203,10 @@ export default function Contact() {
             />
           </label>
 
-          <button type="submit" className="btn btn-gold contact-form__submit">Send</button>
-          {sent && <p className="contact-form__thanks">Thank you! Your email app should open with your message ready to send.</p>}
+          <button type="submit" className="btn btn-gold contact-form__submit" disabled={busy}>{busy ? 'Sending…' : 'Send'}</button>
+          {sent === 'saved' && <p className="contact-form__thanks">Thank you! Your message is on its way. I&rsquo;ll get back to you personally, usually within a day.</p>}
+          {sent === 'email' && <p className="contact-form__thanks">Thank you! Your email app should open with your message ready to send.</p>}
+          {error && <p className="contact-form__thanks">{error}</p>}
         </form>
       </div>
     </section>

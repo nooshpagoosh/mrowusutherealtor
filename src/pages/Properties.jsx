@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AREAS, HOME_TYPES, LISTINGS, STATUSES, formatPrice } from '../data/listings.js'
+import { AREAS, HOME_TYPES, STATUSES, formatPrice } from '../data/listings.js'
+import { useListings } from '../data/useListings.js'
 import '../components/ListingCard.css'
 import './Properties.css'
 
@@ -24,7 +25,9 @@ function Filter({ label, value, onChange, children }) {
 
 export default function Properties() {
   const [params] = useSearchParams()
-  const [f, setF] = useState(() => ({ ...EMPTY, area: AREAS.includes(params.get('area')) ? params.get('area') : '' }))
+  const { listings: LISTINGS, loading } = useListings()
+  const areas = [...new Set([...AREAS, ...LISTINGS.map((l) => l.area).filter(Boolean)])].sort()
+  const [f, setF] = useState(() => ({ ...EMPTY, area: params.get('area') ? params.get('area') : '' }))
   const [sort, setSort] = useState('newest')
   const set = (key) => (value) => setF((prev) => ({ ...prev, [key]: value }))
   const rent = f.status === 'For Rent'
@@ -43,7 +46,7 @@ export default function Properties() {
       sort === 'low' ? a.price - b.price
       : sort === 'high' ? b.price - a.price
       : sort === 'size' ? b.sqft - a.sqft
-      : +b.id - +a.id)
+      : 0)
 
   const active = Object.values(f).some(Boolean)
 
@@ -61,7 +64,7 @@ export default function Properties() {
             </Filter>
             <Filter label="Location" value={f.area} onChange={set('area')}>
               <option value="">All areas</option>
-              {AREAS.map((a) => <option key={a}>{a}</option>)}
+              {areas.map((a) => <option key={a}>{a}</option>)}
             </Filter>
             <Filter label="Min price" value={f.min} onChange={set('min')}>
               <option value="">No min</option>
@@ -106,7 +109,9 @@ export default function Properties() {
             </label>
           </div>
 
-          {shown.length ? (
+          {loading ? (
+            <p className="props-empty">Loading homes&hellip;</p>
+          ) : shown.length ? (
             <div className="props-grid">
               {shown.map((l) => (
                 <Link key={l.id} to={`/properties/${l.id}`} className="listing-card">
