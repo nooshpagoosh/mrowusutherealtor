@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { LISTINGS } from './listings.js'
 
-// Turns a database row into the shape the pages use.
 export const fromRow = (r) => ({
   id: String(r.id),
   status: r.status,
@@ -22,8 +21,6 @@ export const fromRow = (r) => ({
 
 let cache = null
 
-// Live listings from the dashboard. Falls back to the sample listings when the
-// database is not connected yet.
 export function useListings() {
   const [state, setState] = useState(() =>
     cache ? { listings: cache, loading: false } : { listings: supabase ? [] : LISTINGS, loading: !!supabase },

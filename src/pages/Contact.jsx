@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AREAS, HOME_TYPES } from '../data/listings.js'
 import { supabase } from '../lib/supabase.js'
 
-// Used only if the database is not connected: the form then opens an email instead.
+// fallback if supabase isn't set up
 const PHILIP_EMAIL = 'your-email@example.com'
 
 const css = `

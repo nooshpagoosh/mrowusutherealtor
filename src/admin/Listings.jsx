@@ -7,7 +7,7 @@ const BLANK = {
   sqft: '', year: '', description: '', gallery: [], featured: false, published: true,
 }
 
-// Shrinks big phone photos before upload so the site stays fast.
+// phone pics are huge, scale them down first
 async function shrink(file, max = 2000) {
   if (!file.type.startsWith('image/') || file.type === 'image/gif') return file
   try {
